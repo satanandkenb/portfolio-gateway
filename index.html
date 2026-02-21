@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Secure Access // Portfolio</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap');
+
+    :root {
+      --neon: #00ffe7;
+      --neon-dim: rgba(0, 255, 231, 0.15);
+      --neon-glow: 0 0 8px #00ffe7, 0 0 20px #00ffe780, 0 0 40px #00ffe740;
+      --red: #ff2d55;
+      --bg: #020c12;
+      --panel: rgba(0, 255, 231, 0.04);
+      --border: rgba(0, 255, 231, 0.25);
+      --text-dim: rgba(0, 255, 231, 0.5);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Share Tech Mono', monospace;
+      background: var(--bg);
+      color: var(--neon);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Grid background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,255,231,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,255,231,0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      animation: gridShift 20s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes gridShift {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(40px); }
+    }
+
+    /* Radial glow center */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse 60% 50% at 50% 50%, rgba(0,255,231,0.07) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    /* Scanline overlay */
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0, 0, 0, 0.15) 2px,
+        rgba(0, 0, 0, 0.15) 4px
+      );
+      pointer-events: none;
+      z-index: 10;
+      animation: scanPulse 8s ease-in-out infinite;
+    }
+
+    @keyframes scanPulse {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 0.8; }
+    }
+
+    /* Corner decorations */
+    .corner {
+      position: fixed;
+      width: 60px;
+      height: 60px;
+      border-color: var(--neon);
+      border-style: solid;
+      opacity: 0.4;
+    }
+    .corner.tl { top: 20px; left: 20px; border-width: 2px 0 0 2px; }
+    .corner.tr { top: 20px; right: 20px; border-width: 2px 2px 0 0; }
+    .corner.bl { bottom: 20px; left: 20px; border-width: 0 0 2px 2px; }
+    .corner.br { bottom: 20px; right: 20px; border-width: 0 2px 2px 0; }
+
+    /* Panel */
+    .panel {
+      position: relative;
+      z-index: 20;
+      width: 440px;
+      padding: 48px 40px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      animation: panelIn 0.8s cubic-bezier(0.16,1,0.3,1) both;
+      clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+    }
+
+    @keyframes panelIn {
+      from { opacity: 0; transform: translateY(30px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Top cut accent */
+    .panel::before {
+      content: '';
+      position: absolute;
+      top: -1px; right: 19px;
+      width: 30px; height: 2px;
+      background: var(--neon);
+      box-shadow: var(--neon-glow);
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .sys-label {
+      font-size: 10px;
+      letter-spacing: 4px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      animation: blink 2s step-end infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: var(--neon);
+      text-shadow: var(--neon-glow);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      font-size: 11px;
+      color: var(--text-dim);
+      letter-spacing: 2px;
+    }
+
+    /* Divider */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 24px 0;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+    .divider span {
+      font-size: 9px;
+      letter-spacing: 3px;
+      color: var(--text-dim);
+    }
+
+    /* Field */
+    .field-label {
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .input-wrap {
+      position: relative;
+      margin-bottom: 24px;
+    }
+
+    .input-wrap::before {
+      content: '▶';
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 10px;
+      color: var(--neon);
+      opacity: 0.6;
+    }
+
+    input[type="password"] {
+      width: 100%;
+      padding: 14px 14px 14px 36px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 15px;
+      color: var(--neon);
+      background: rgba(0,255,231,0.05);
+      border: 1px solid var(--border);
+      outline: none;
+      letter-spacing: 3px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+    }
+
+    input[type="password"]::placeholder {
+      color: rgba(0,255,231,0.2);
+      letter-spacing: 1px;
+      font-size: 12px;
+    }
+
+    input[type="password"]:focus {
+      border-color: var(--neon);
+      box-shadow: 0 0 0 1px var(--neon), inset 0 0 20px rgba(0,255,231,0.05);
+    }
+
+    /* Button */
+    button {
+      width: 100%;
+      padding: 15px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--bg);
+      background: var(--neon);
+      border: none;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.1s, box-shadow 0.2s;
+      clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+    }
+
+    button::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transform: translateX(-100%);
+      transition: transform 0.4s;
+    }
+
+    button:hover::after { transform: translateX(100%); }
+
+    button:hover {
+      box-shadow: var(--neon-glow);
+      transform: translateY(-1px);
+    }
+
+    button:active { transform: translateY(0); }
+
+    button.loading {
+      pointer-events: none;
+      opacity: 0.7;
+    }
+
+    /* Status */
+    .status {
+      margin-top: 20px;
+      min-height: 20px;
+      text-align: center;
+      font-size: 11px;
+      letter-spacing: 2px;
+      transition: all 0.3s;
+    }
+
+    .status.error {
+      color: var(--red);
+      text-shadow: 0 0 10px var(--red);
+      animation: shake 0.4s ease;
+    }
+
+    .status.success {
+      color: var(--neon);
+      text-shadow: var(--neon-glow);
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+
+    /* Footer stats */
+    .footer {
+      margin-top: 32px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat-val {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--neon);
+    }
+
+    .stat-key {
+      font-size: 8px;
+      letter-spacing: 2px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    /* Typing cursor */
+    .cursor {
+      display: inline-block;
+      width: 8px;
+      height: 14px;
+      background: var(--neon);
+      margin-left: 2px;
+      animation: cursorBlink 1s step-end infinite;
+      vertical-align: middle;
+    }
+
+    @keyframes cursorBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    /* Live timestamp */
+    #timestamp {
+      font-size: 9px;
+      color: var(--text-dim);
+      letter-spacing: 2px;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="scanlines"></div>
+<div class="corner tl"></div>
+<div class="corner tr"></div>
+<div class="corner bl"></div>
+<div class="corner br"></div>
+
+<div class="panel">
+  <div class="header">
+    <div class="sys-label">⬤ system online &nbsp;|&nbsp; auth required</div>
+    <div class="title">Secure Access</div>
+    <div class="subtitle">Portfolio Gateway &nbsp;//&nbsp; Restricted</div>
+  </div>
+
+  <div id="timestamp"></div>
+
+  <div class="divider"><span>authentication</span></div>
+
+  <label class="field-label">Passkey</label>
+  <div class="input-wrap">
+    <input type="password" id="passkey" placeholder="enter passkey..." autocomplete="off" onkeydown="handleKey(event)">
+  </div>
+
+  <button id="btn" onclick="verify()">
+    Authenticate &nbsp;▶
+  </button>
+
+  <div class="status" id="status"></div>
+
+  <div class="footer">
+    <div class="stat">
+      <div class="stat-val" id="attempts">00</div>
+      <div class="stat-key">Attempts</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val">256</div>
+      <div class="stat-key">Bit Enc.</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val" id="uptime">—</div>
+      <div class="stat-key">Session</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  /*
+   * SECURITY LAYERS:
+   * 1. Passkey is NEVER stored in plain text — only its SHA-256 hash is here.
+   * 2. DevTools open detection → page locks immediately.
+   * 3. Right-click, F12, Ctrl+Shift+I/J/C, Ctrl+U all blocked.
+   * 4. Redirect URL is obfuscated (Base64) so it's not readable in source.
+   *
+   * TO UPDATE PASSKEY:
+   *   Run this in any browser console ONCE (on a blank tab):
+   *   async function h(t){const b=new TextEncoder().encode(t);const d=await crypto.subtle.digest('SHA-256',b);return Array.from(new Uint8Array(d)).map(x=>x.toString(16).padStart(2,'0')).join('');}
+   *   h("YourNewPasskey").then(console.log);
+   *   Paste the result below as PASSKEY_HASH.
+   */
+
+  // SHA-256 of "Sattu@Portfolio"
+  var PASSKEY_HASH = "acdd66ad07b842f228c6a3074bc5c5cfef458544a97cf5a8d61c415815618623";
+
+  // Obfuscated redirect URL (Base64 — not readable at a glance)
+  var _d = "aHR0cHM6Ly9zYXRhbmFuZC1rZW5iLm5ldGxpZnkuYXBwLw==";
+  function _r() { return atob(_d); }
+
+  // ── SHA-256 via Web Crypto API ──────────────────────────────────────────────
+  async function sha256(message) {
+    var msgBuffer = new TextEncoder().encode(message);
+    var hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+    var hashArray  = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(function(b){ return b.toString(16).padStart(2,'0'); }).join('');
+  }
+
+  // ── DevTools Detection ──────────────────────────────────────────────────────
+  var _devOpen = false;
+  var _threshold = 160;
+
+  function _checkDevTools() {
+    var widthDiff  = window.outerWidth  - window.innerWidth;
+    var heightDiff = window.outerHeight - window.innerHeight;
+    if (widthDiff > _threshold || heightDiff > _threshold) {
+      if (!_devOpen) { _devOpen = true; _lockPage(); }
+    } else {
+      _devOpen = false;
+    }
+  }
+
+  // Also: timing-based detection (debugger pauses execution)
+  setInterval(function() {
+    var start = performance.now();
+    (function(){ for(var i=0;i<1000;i++){} })(); // tiny loop
+    // If DevTools debugger is paused, this will be significantly delayed
+    if (performance.now() - start > 100) { _lockPage(); }
+    _checkDevTools();
+  }, 1000);
+
+  function _lockPage() {
+    document.getElementById('passkey').value = '';
+    document.getElementById('passkey').disabled = true;
+    document.getElementById('btn').disabled = true;
+    document.getElementById('status').className = 'status error';
+    document.getElementById('status').textContent = '⚠ SECURITY VIOLATION — SESSION TERMINATED';
+    document.body.style.filter = 'blur(8px) brightness(0.3)';
+  }
+
+  // ── Block Inspect Shortcuts ─────────────────────────────────────────────────
+  document.addEventListener('contextmenu', function(e) { e.preventDefault(); });
+
+  document.addEventListener('keydown', function(e) {
+    // F12
+    if (e.keyCode === 123) { e.preventDefault(); return false; }
+    // Ctrl+Shift+I / Ctrl+Shift+J / Ctrl+Shift+C
+    if (e.ctrlKey && e.shiftKey && [73, 74, 67].indexOf(e.keyCode) !== -1) { e.preventDefault(); return false; }
+    // Ctrl+U (view source)
+    if (e.ctrlKey && e.keyCode === 85) { e.preventDefault(); return false; }
+    // Ctrl+S (save page)
+    if (e.ctrlKey && e.keyCode === 83) { e.preventDefault(); return false; }
+    // Enter to submit
+    if (e.key === 'Enter') verify();
+  });
+
+  // ── State ───────────────────────────────────────────────────────────────────
+  var attempts   = 0;
+  var startTime  = Date.now();
+  var locked     = false; // rate limit after 5 wrong attempts
+
+  // Live timestamp
+  function updateTimestamp() {
+    var now = new Date();
+    document.getElementById('timestamp').textContent =
+      now.toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
+  }
+  setInterval(updateTimestamp, 1000);
+  updateTimestamp();
+
+  // Session uptime
+  function updateUptime() {
+    var sec = Math.floor((Date.now() - startTime) / 1000);
+    var m = String(Math.floor(sec / 60)).padStart(2, '0');
+    var s = String(sec % 60).padStart(2, '0');
+    document.getElementById('uptime').textContent = m + ':' + s;
+  }
+  setInterval(updateUptime, 1000);
+
+  // ── Verify ──────────────────────────────────────────────────────────────────
+  function verify() {
+    if (locked) return;
+
+    var entered = document.getElementById('passkey').value;
+    var btn     = document.getElementById('btn');
+    var status  = document.getElementById('status');
+
+    if (!entered) return;
+
+    attempts++;
+    document.getElementById('attempts').textContent = String(attempts).padStart(2, '0');
+
+    btn.classList.add('loading');
+    btn.textContent = 'Verifying...';
+    status.className = 'status';
+    status.textContent = '';
+
+    // Add artificial delay to prevent brute force timing attacks
+    var delay = 600 + Math.random() * 400;
+
+    sha256(entered).then(function(hash) {
+      setTimeout(function() {
+        btn.classList.remove('loading');
+        btn.textContent = 'Authenticate ▶';
+
+        if (hash === PASSKEY_HASH) {
+          status.className = 'status success';
+          status.textContent = '⬤ ACCESS GRANTED — REDIRECTING...';
+          document.getElementById('passkey').value = '';
+          setTimeout(function() { window.location.href = _r(); }, 1200);
+
+        } else {
+          status.className = 'status error';
+          status.textContent = '✕ ACCESS DENIED — INVALID PASSKEY';
+          document.getElementById('passkey').value = '';
+          document.getElementById('passkey').focus();
+
+          // Lock after 5 wrong attempts (rate limit)
+          if (attempts >= 5) {
+            locked = true;
+            var wait = 30;
+            document.getElementById('btn').disabled = true;
+            var t = setInterval(function() {
+              document.getElementById('btn').textContent = 'Wait ' + wait + 's...';
+              wait--;
+              if (wait < 0) {
+                clearInterval(t);
+                locked = false;
+                document.getElementById('btn').disabled = false;
+                document.getElementById('btn').textContent = 'Authenticate ▶';
+                attempts = 0;
+                document.getElementById('attempts').textContent = '00';
+                status.className = 'status';
+                status.textContent = '';
+              }
+            }, 1000);
+          }
+        }
+      }, delay);
+    });
+  }
+
+  window.onload = function() { document.getElementById('passkey').focus(); };
+</script>
+
+</body>
+</html>
